@@ -1,0 +1,7 @@
+# OPTIONAL - Level 3 semantic layer. The app runs fine without these.
+# Install CPU torch first if you don't have it:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
+transformers>=4.44
+# Optional spaCy NER (then run: python -m spacy download en_core_web_sm)
+spacy>=3.7
