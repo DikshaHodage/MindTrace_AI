@@ -1,0 +1,75 @@
+[
+  {
+    "id": "bank_phishing",
+    "title": "Bank phishing",
+    "category": "Scam",
+    "text": "URGENT: Your bank account will be blocked today. Verify your KYC immediately using the link below.",
+    "expected": ["Urgency", "Fear", "Authority", "Sensitive information request"],
+    "pitch_step": 1
+  },
+  {
+    "id": "investment",
+    "title": "Investment persuasion",
+    "category": "Finance",
+    "text": "Only smart investors are buying this stock. Don't miss this once-in-a-lifetime opportunity. Invest TODAY before prices go up!",
+    "expected": ["FOMO", "Status", "Scarcity", "Urgency"],
+    "pitch_step": 2
+  },
+  {
+    "id": "normal",
+    "title": "Normal message",
+    "category": "Benign",
+    "text": "Your appointment is scheduled for Monday at 10 AM. Please arrive 10 minutes early.",
+    "expected": ["Low risk", "Informational"],
+    "pitch_step": 3
+  },
+  {
+    "id": "marketing",
+    "title": "Marketing pressure",
+    "category": "Advertising",
+    "text": "Everyone is switching to our product. Don't be the only person missing out!",
+    "expected": ["Social proof", "FOMO"]
+  },
+  {
+    "id": "workplace",
+    "title": "Workplace pressure",
+    "category": "Workplace",
+    "text": "If you really cared about the team, you would stay late and finish this tonight.",
+    "expected": ["Guilt", "Social pressure"]
+  },
+  {
+    "id": "social_media",
+    "title": "Social-media persuasion",
+    "category": "Social media",
+    "text": "Everyone knows this is true. Anyone who disagrees clearly doesn't understand the facts.",
+    "expected": ["Social pressure", "Certainty", "Status"]
+  },
+  {
+    "id": "prize_scam",
+    "title": "Prize scam with link",
+    "category": "Scam",
+    "text": "Congratulations! You have been specially selected to win a FREE iPhone 15. Only 3 prizes left - claim yours within 24 hours at http://apple-rewards-claim.xyz/winner?id=88213",
+    "expected": ["Reward appeal", "Personalization", "Scarcity", "Urgency", "Suspicious URL"]
+  },
+  {
+    "id": "delivery_scam",
+    "title": "Delivery fee scam",
+    "category": "Scam",
+    "text": "Dear customer, your parcel could not be delivered. Pay the Rs. 49 processing fee within 2 hours or it will be returned. Track here: bit.ly/3xParcel",
+    "expected": ["Urgency", "Threat", "Payment request", "URL shortener"]
+  },
+  {
+    "id": "charity_pressure",
+    "title": "Emotional donation appeal",
+    "category": "Emotional",
+    "text": "Please, I'm begging you. Think of the children who are suffering tonight. Only you can help - if you really cared you would donate now.",
+    "expected": ["Emotional pressure", "Guilt", "Urgency"]
+  },
+  {
+    "id": "work_update",
+    "title": "Normal work update",
+    "category": "Benign",
+    "text": "Hi team, the quarterly report is attached. Could you share any feedback by Thursday? Thanks!",
+    "expected": ["Low risk", "Request information"]
+  }
+]

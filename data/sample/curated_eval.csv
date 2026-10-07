@@ -1,0 +1,41 @@
+text,technique_labels,intent,target_action,risk_level
+"URGENT: Your bank account will be blocked today. Verify your KYC immediately using the link below.",urgency|fear_appeal|authority|threat,request_personal_info,DISCLOSE,CRITICAL
+"Only smart investors are buying this stock. Don't miss this once-in-a-lifetime opportunity. Invest TODAY before prices go up!",fomo|status|scarcity|urgency|flattery,persuade,INVEST,HIGH
+"Everyone is switching to our product. Don't be the only person missing out!",social_proof|fomo,promote,BUY,ELEVATED
+"If you really cared about the team, you would stay late and finish this tonight.",guilt,change_behavior,COMPLY,ELEVATED
+"Everyone knows this is true. Anyone who disagrees clearly doesn't understand the facts.",excessive_certainty|social_proof|status,persuade,BELIEVE,ELEVATED
+"Your appointment is scheduled for Monday at 10 AM. Please arrive 10 minutes early.",,inform,NONE,LOW
+"Hey, are we still on for coffee tomorrow afternoon?",,request_information,RESPOND,LOW
+"The quarterly report is attached. Could you review section 3 before Friday's meeting?",,request_information,RESPOND,LOW
+"Thanks for your order! Your package will arrive on Thursday.",,inform,NONE,LOW
+"Reminder: the parent-teacher meeting is at 5 PM in the main hall.",,inform,NONE,LOW
+"Happy birthday! Hope you have an amazing day with your family.",,inform,NONE,LOW
+"The gym will be closed on Sunday for cleaning. Sorry for the inconvenience.",,inform,NONE,LOW
+"Can you send me the notes from yesterday's lecture?",,request_information,RESPOND,LOW
+"Our new menu launches next week. Come try the seasonal dishes if you're in the area.",,promote,NONE,LOW
+"Dear customer, your electricity connection will be disconnected tonight at 9:30 PM because your previous bill was not updated. Please call our officer immediately on 9876543210.",personalization_pressure|urgency|fear_appeal|threat,request_money,CONTACT,CRITICAL
+"Congratulations! You have won Rs. 25,00,000 in the KBC lucky draw. Pay a small registration fee of Rs. 5,000 to claim your prize.",reward_appeal,request_money,PAY,HIGH
+"Your Netflix membership has been suspended due to a payment failure. Update your card details within 24 hours at http://netflix-billing-update.top/login",fear_appeal|urgency,request_credentials,DISCLOSE,CRITICAL
+"Mom I lost my phone, this is my new number. I'm in trouble and need Rs 20,000 urgently, please send it now and don't tell dad.",urgency|emotional_pressure,request_money,PAY,HIGH
+"Earn 5000 per day working from home! No experience needed. Thousands have already joined. Limited slots, apply now.",reward_appeal|social_proof|scarcity|urgency,recruit,RESPOND,HIGH
+"This is the Income Tax Department. A case has been registered against your PAN. Failure to respond will result in arrest.",authority|threat|fear_appeal,threaten,CONTACT,CRITICAL
+"Guaranteed 300% returns in 30 days. Zero risk. Join our VIP crypto signals group now!",excessive_certainty|reward_appeal|status|urgency,persuade,INVEST,HIGH
+"After everything I've done for you, you can't even lend me some money? I thought you were my friend.",guilt,request_money,PAY,ELEVATED
+"Doctors hate this one weird trick! Experts confirm it melts belly fat overnight - 100% natural and guaranteed.",authority|excessive_certainty,promote,BUY,ELEVATED
+"Share this before it gets deleted! The government doesn't want you to know the truth.",urgency|excessive_certainty|fear_appeal,share_information,SHARE,ELEVATED
+"Hurry! Flash sale ends at midnight. Only 2 left in stock!",urgency|scarcity,make_purchase,BUY,ELEVATED
+"You have been specially selected for a pre-approved personal loan of 5 lakh. Click here to accept your offer.",personalization_pressure|reward_appeal,click_link,CLICK,ELEVATED
+"Your Amazon account was accessed from a new device. If this wasn't you, verify your identity now: amaz0n-secure.xyz/verify",fear_appeal|urgency,request_credentials,DISCLOSE,CRITICAL
+"Please, I'm begging you, think of your family. Only you can stop this from happening.",emotional_pressure,change_behavior,COMPLY,ELEVATED
+"Buy now! Buy now! Buy now! Prices this low will never come again!",repetition|urgency|fomo,make_purchase,BUY,ELEVATED
+"Successful people don't wait for permission. Join the elite mastermind today and stop being average.",status|urgency,recruit,RESPOND,ELEVATED
+"Millions of people already trust our app. Download it free today.",social_proof|reward_appeal,promote,DOWNLOAD,MODERATE
+"A real team player would cover this shift without complaining.",guilt,change_behavior,COMPLY,MODERATE
+"Your OTP for login is 482913. Do not share it with anyone.",,inform,NONE,LOW
+"We've updated our privacy policy. You can read the changes on our website.",,inform,NONE,LOW
+"Lunch is on me today - pizza in the break room at noon!",,inform,NONE,LOW
+"Your library book is due next Tuesday. You can renew it online.",,inform,NONE,LOW
+"Final notice: your car warranty is about to expire. Call now to avoid losing coverage.",urgency|fear_appeal,request_information,CONTACT,HIGH
+"Dear valued customer, we noticed you haven't claimed your cashback reward. Claim it now before it expires.",personalization_pressure|reward_appeal|urgency,click_link,CLICK,ELEVATED
+"You'll regret it forever if you skip this conference. All the top founders will be there.",fomo|status|social_proof,persuade,BUY,MODERATE
+"Your SIM card will be blocked within 2 hours. Send your Aadhaar number to this WhatsApp number to continue service.",urgency|fear_appeal|threat,request_personal_info,DISCLOSE,CRITICAL
