@@ -18,12 +18,14 @@
 10. [Frontend — React](#10-frontend--react)
 11. [Risk Engine](#11-risk-engine)
 12. [Manipulation Techniques (15)](#12-manipulation-techniques-15)
-13. [How to Run the Project](#13-how-to-run-the-project)
-14. [How to Run Tests](#14-how-to-run-tests)
-15. [Folder Structure Explained](#15-folder-structure-explained)
-16. [Demo Mode & Competition Presentation](#16-demo-mode--competition-presentation)
-17. [What MINDTRACE Is NOT](#17-what-mindtrace-is-not)
-18. [Future Scope](#18-future-scope)
+13. [Recommendation Engine](#13-recommendation-engine)
+14. [Human-in-the-Loop Feedback System](#14-human-in-the-loop-feedback-system)
+15. [How to Run the Project](#15-how-to-run-the-project)
+16. [How to Run Tests](#16-how-to-run-tests)
+17. [Folder Structure Explained](#17-folder-structure-explained)
+18. [Demo Mode & Competition Presentation](#18-demo-mode--competition-presentation)
+19. [What MINDTRACE Is NOT](#19-what-mindtrace-is-not)
+20. [Future Scope](#20-future-scope)
 
 ---
 
@@ -33,7 +35,7 @@ MINDTRACE AI is an **explainable communication intelligence platform**. You past
 
 - **Manipulation risk score** (0–100, transparent breakdown)
 - **Detected techniques** (FOMO, urgency, scarcity, fear, guilt, etc. — 15 total)
-- **Emotion analysis** (fear, excitement, anger, sadness, guilt, trust, joy, surprise)
+- **Emotion analysis** (fear, excitement, anger, sadness, guilt, trust, joy, surprise) — expanded with 60+ phrase patterns for idioms, longing, loneliness, and conversational expressions
 - **Intent classification** (what the sender is trying to achieve)
 - **Target action** (what they want YOU to do — buy, click, share, disclose, invest, etc.)
 - **Named entities** (people, money, organizations, URLs, dates)
@@ -41,6 +43,8 @@ MINDTRACE AI is an **explainable communication intelligence platform**. You past
 - **URL risk analysis** (static — never opens suspicious links)
 - **Highlighted text** with exact phrases tagged to specific techniques
 - **Communication profile** (influence style, emotional intensity, action pressure)
+- **Actionable recommendations** — context-aware advice on how to respond (what to do, what to avoid, safety score)
+- **Human-in-the-loop feedback** — thumbs up/down with optional comments to continuously evaluate accuracy
 
 ---
 
@@ -121,7 +125,11 @@ When a user submits text, the backend processes it through these stages in order
 - Duplicates are removed, highlights are built
 
 ### Stage 4: Emotion Analysis (`services/emotion.py`)
-- Lexicon-based approach: 8 emotions (fear, excitement, anger, sadness, guilt, trust, joy, surprise)
+- **4-layer detection**: word-level lexicon → phrase-level patterns → emoji signals → optional transformer
+- 8 emotions: fear, excitement, anger, sadness, guilt, trust, joy, surprise
+- **Expanded lexicon**: 200+ keywords per emotion, including conversational idioms ("don't you miss me", "do you even care"), longing/nostalgia phrases, and broader pattern matching (e.g., `miss\s+\w+` catches "miss me/him/her/them")
+- **60+ phrase patterns**: multi-word contextual patterns with per-emotion confidence scores (e.g., "nobody remembers me" → sadness 0.8)
+- **20+ emoji patterns**: maps emoji clusters to emotions (e.g., crying emojis → sadness, fire/rocket → excitement)
 - Distinguishes between **expressed** emotion (what the text shows) and **targeted** emotion (what the text tries to make the reader feel)
 - Optional: Hugging Face transformer model (`j-hartmann/emotion-english-distilroberta-base`)
 
@@ -150,8 +158,16 @@ When a user submits text, the backend processes it through these stages in order
 - Generates a natural-language explanation grounded in detected signals
 - Builds a communication profile (influence style, tone, strategy, target behavior)
 
+### Stage 11: Recommendation Engine (`services/recommendations.py`)
+- Generates **context-aware, actionable advice** based on the full analysis
+- Components: urgency level, primary action, technique-specific tips (do/don't), emotional well-being guidance, action warnings, quick actions, safety score
+- Technique responses cover all 15 manipulation techniques with specific countermeasures
+- Emotion responses provide well-being guidance for each of the 8 detected emotions
+- Action responses warn about risky target actions (DISCLOSE, PAY, INVEST, etc.)
+- Safety score (0–100) inversely derived from risk + technique severity
+
 ### Orchestrator (`services/analyzer.py`)
-- Coordinates all stages, measures processing time, assembles the final report
+- Coordinates all stages including recommendations, measures processing time, assembles the final report
 
 ---
 
@@ -190,8 +206,12 @@ The blueprint calls for a **4-level hybrid** approach. Here's what we implemente
 - Bank phishing, investment scam, marketing pressure, workplace guilt, social media, prize scam, delivery scam, charity pressure, 2 normal messages
 - Each has expected signals for verification
 
-### No External Datasets
-We did not use any external/public benchmark datasets in the current version. The system relies on our rules + synthetic training data. This is a conscious choice for the competition — it works reliably on diverse inputs without dependency on dataset licensing or availability.
+### GoEmotions Dataset (External — `data/scripts/download_goemotions.py`)
+- **58,000 Reddit comments** labeled with 27 fine-grained emotions (Google Research)
+- Script maps all 27 emotions onto our 8-emotion taxonomy via a curated EMOTION_MAP
+- Output: `data/external/goemotions_mapped.csv` — ready for training or evaluation
+- License: Apache 2.0 (research-friendly)
+- Use: Provides real-world emotion-labeled text to evaluate and improve our emotion detection beyond synthetic data
 
 ---
 
@@ -269,15 +289,21 @@ Rules dominate the hybrid — they're more reliable on diverse text than the TF-
 | `GET /api/history/{id}` | Full analysis result by ID |
 | `DELETE /api/history/{id}` | Delete one analysis |
 | `DELETE /api/history` | Clear all history |
-| `GET /api/stats` | Aggregate statistics |
+| `POST /api/feedback` | Submit thumbs up/down feedback on an analysis |
+| `GET /api/feedback/{id}` | Get feedback for an analysis |
+| `GET /api/stats` | Aggregate statistics (includes feedback counts) |
 
 ### Schemas: `backend/app/schemas/analysis.py`
-- 15 Pydantic models defining the exact shape of every API response
-- `AnalysisResult` is the main response type — contains risk, techniques, highlights, emotion, intent, target_action, entities, signals, URLs, profile, explanation
+- 20+ Pydantic models defining the exact shape of every API response
+- `AnalysisResult` is the main response type — contains risk, techniques, highlights, emotion, intent, target_action, entities, signals, URLs, profile, explanation, **recommendations**
+- `Recommendations` model: urgency, summary, primary_action, technique_tips, emotion_guidance, action_warning, quick_actions, safety_score
+- `FeedbackRequest` model for the feedback endpoint
 
 ### Database: `backend/app/database/db.py`
-- SQLite — stores analysis summaries (not full results, to save space)
-- PII redaction in previews
+- SQLite — stores full analysis results as JSON + summary columns for fast listing
+- PII redaction in previews (emails, phone numbers)
+- Feedback table with foreign key to analyses (up/down + optional comments)
+- Old analyses without recommendations are backfilled on load
 - `mindtrace.db` is created automatically in `backend/`
 
 ---
@@ -292,25 +318,30 @@ Rules dominate the hybrid — they're more reliable on diverse text than the TF-
 |------|-------|--------------|
 | Dashboard | `/` | Welcome, stats, quick link to Analyze |
 | **Analyze** | `/analyze` | **Main page** — text input, full intelligence report |
-| History | `/history` | Past analyses, search/filter, view details |
+| History | `/history` | Past analyses, search/filter, **full detail view** with profile, techniques, emotions, recommendations, feedback |
 | Techniques | `/techniques` | Library of all 15 techniques with examples |
 | How It Works | `/how-it-works` | Pipeline explanation, hybrid strategy levels |
 | Demo Mode | `/demo` | Curated examples with one-click analysis |
 | Settings | `/settings` | System status, clear history |
 
-### Components:
+### Components (7):
 - **Layout** — responsive sidebar navigation with mobile menu
 - **RiskGauge** — animated SVG semicircle showing 0–100 score
 - **TechniqueCard** — expandable card showing technique name, confidence, evidence
 - **EmotionChart** — Recharts radar chart of emotion scores
 - **HighlightedText** — original text with color-coded spans and hover tooltips
+- **RecommendationPanel** — safety score ring, urgency badge, technique tips, emotion guidance, quick actions
+- **FeedbackWidget** — thumbs up/down with optional comment for negative feedback
 
 ### Design:
-- Dark navy/black background (`#05070d` to `#131a2c`)
-- Cyan accent color (`#6ee7f9`)
-- Glass-like cards with backdrop blur
-- Green/yellow/orange/red risk state colors
+- **CSS variable-based theming** with full light/dark mode support
+- Brand color: indigo-violet gradient (`#6366f1` → `#8b5cf6`)
+- Mint accent for secondary highlights
+- Surface color system (`surface-50` through `surface-900`) adapts to theme
+- Clean card-based layout with subtle shadows
+- Risk state colors: green (#10b981) → yellow (#f59e0b) → orange (#f97316) → red (#ef4444) → deep red (#dc2626)
 - Framer Motion transitions throughout
+- Responsive design with mobile-first sidebar navigation
 
 ---
 
@@ -366,7 +397,54 @@ Each technique has 5–12 regex patterns defined in `backend/app/data/techniques
 
 ---
 
-## 13. How to Run the Project
+## 13. Recommendation Engine
+
+After analysis, MINDTRACE generates **actionable recommendations** — context-aware advice on how the user should respond to the analyzed message.
+
+### How It Works (`backend/app/services/recommendations.py`)
+
+The engine combines signals from the full analysis to produce:
+
+| Component | What It Provides |
+|-----------|-----------------|
+| **Urgency Level** | info / caution / warning / critical — based on risk score |
+| **Summary** | One-line description of the situation |
+| **Primary Action** | The single most important thing to do |
+| **Technique Tips** | For each detected technique: what to DO, what NOT to do |
+| **Emotion Guidance** | Well-being advice based on detected emotions |
+| **Action Warning** | If the message wants you to DISCLOSE, PAY, INVEST, etc. — specific warnings |
+| **Quick Actions** | 3–5 one-click action suggestions |
+| **Safety Score** | 0–100 inverse of risk — how safe this message is |
+
+### Coverage
+- **15 manipulation techniques** with specific do/don't countermeasures
+- **8 emotions** with tailored well-being guidance
+- **9 target actions** with risk-specific warnings
+
+### Frontend (`frontend/src/components/RecommendationPanel.tsx`)
+- Safety score ring (animated SVG), urgency badge, quick action cards
+- Expandable technique tips with do/don't lists
+- Emotional well-being guidance section
+
+---
+
+## 14. Human-in-the-Loop Feedback System
+
+Users can rate each analysis with **thumbs up/down** and optionally leave comments for continuous accuracy evaluation.
+
+### Backend
+- `POST /api/feedback` — stores rating + comment linked to an analysis ID
+- `GET /api/feedback/{id}` — retrieves feedback for a specific analysis
+- Feedback counts included in `GET /api/stats` response
+
+### Frontend (`frontend/src/components/FeedbackWidget.tsx`)
+- Thumbs up/down buttons after every analysis
+- Thumbs down expands a comment textarea for specific feedback
+- Widget appears in both Analyze page and History detail view
+
+---
+
+## 15. How to Run the Project
 
 ### Prerequisites
 - **Python 3.10+** (we used 3.12)
@@ -427,7 +505,7 @@ pip install -r requirements-ml.txt
 
 ---
 
-## 14. How to Run Tests
+## 16. How to Run Tests
 
 ```bash
 cd backend
@@ -451,7 +529,7 @@ The test suite has **16 tests** covering:
 
 ---
 
-## 15. Folder Structure Explained
+## 17. Folder Structure Explained
 
 ```
 mindtrace-ai/
@@ -462,7 +540,9 @@ mindtrace-ai/
 │   │   │   ├── RiskGauge.tsx          # Animated SVG risk score display
 │   │   │   ├── TechniqueCard.tsx      # Expandable technique detection card
 │   │   │   ├── EmotionChart.tsx       # Recharts radar chart for emotions
-│   │   │   └── HighlightedText.tsx    # Color-coded text with tooltips
+│   │   │   ├── HighlightedText.tsx    # Color-coded text with tooltips
+│   │   │   ├── RecommendationPanel.tsx # Actionable advice display
+│   │   │   └── FeedbackWidget.tsx     # Thumbs up/down feedback
 │   │   ├── pages/
 │   │   │   ├── Dashboard.tsx          # Landing page with stats
 │   │   │   ├── Analyze.tsx            # Main analysis page (most important)
@@ -497,7 +577,8 @@ mindtrace-ai/
 │   │   │   ├── entities.py            # Named entity recognition
 │   │   │   ├── url_analyzer.py        # Static URL risk analysis
 │   │   │   ├── risk_engine.py         # 7-component risk scoring
-│   │   │   └── explainer.py           # Natural-language explanations
+│   │   │   ├── explainer.py           # Natural-language explanations
+│   │   │   └── recommendations.py     # Context-aware recommendation engine
 │   │   ├── ml/
 │   │   │   ├── model_registry.py      # Thread-safe model loading
 │   │   │   └── train.py               # Training script
@@ -523,7 +604,8 @@ mindtrace-ai/
 │   │   ├── demo_examples.json         # 10 demo examples
 │   │   └── curated_eval.csv           # 40 hand-labeled evaluation messages
 │   └── scripts/
-│       └── generate_dataset.py        # Synthetic data generator
+│       ├── generate_dataset.py        # Synthetic data generator
+│       └── download_goemotions.py     # GoEmotions dataset downloader + mapper
 │
 ├── models/
 │   └── baseline/
@@ -540,7 +622,7 @@ mindtrace-ai/
 
 ---
 
-## 16. Demo Mode & Competition Presentation
+## 18. Demo Mode & Competition Presentation
 
 ### 3-Minute Pitch Script
 
@@ -567,7 +649,7 @@ mindtrace-ai/
 
 ---
 
-## 17. What MINDTRACE Is NOT
+## 19. What MINDTRACE Is NOT
 
 - **Not a mind-reading system** — it analyzes linguistic patterns, not a sender's actual thoughts
 - **Not a malice detector** — persuasion is not automatically malicious (marketing, teaching, and normal requests can be persuasive)
@@ -577,15 +659,17 @@ mindtrace-ai/
 
 ---
 
-## 18. Future Scope
+## 20. Future Scope
 
 - Multilingual support (Hindi, Marathi, Hinglish)
 - Browser extension for real-time message analysis
 - Conversation-level analysis (multiple messages)
 - Multimodal analysis (text + images)
 - Domain-specific models (scams, ads, workplace)
-- Human-in-the-loop feedback
+- ~~Human-in-the-loop feedback~~ **Implemented** (Section 14)
 - Knowledge graphs linking techniques → intents → evidence
+- Fine-tune emotion model on GoEmotions dataset for transformer-level accuracy
+- Feedback-driven model retraining pipeline
 
 ---
 

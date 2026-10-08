@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Play, Loader2, ChevronRight } from "lucide-react";
+import { Play, Loader2, ChevronRight, Zap } from "lucide-react";
 import { api } from "../services/api";
 import type { DemoExample, AnalysisResult } from "../types/analysis";
 import RiskGauge from "../components/RiskGauge";
@@ -41,51 +41,56 @@ export default function DemoMode() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
-          <Play size={22} /> Demo Mode
+    <div className="max-w-6xl mx-auto space-y-8">
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        <h1 className="text-3xl font-extrabold text-surface-900 tracking-tight flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-mint to-emerald-400 flex items-center justify-center">
+            <Zap size={20} className="text-white" />
+          </div>
+          Demo Mode
         </h1>
-        <p className="text-sm text-gray-400 mt-1">
+        <p className="text-surface-500 mt-2">
           Curated examples for live demonstration. Click any scenario to analyze.
         </p>
-      </div>
+      </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
-        {/* Example list */}
+      <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
         <div className="space-y-2">
           {exLoading ? (
-            <div className="flex justify-center py-8">
-              <Loader2 className="animate-spin text-accent" size={24} />
+            <div className="flex justify-center py-12">
+              <Loader2 className="animate-spin text-brand" size={28} />
             </div>
           ) : (
             examples.map((ex, i) => (
               <motion.button
                 key={ex.id}
-                initial={{ opacity: 0, x: -12 }}
+                initial={{ opacity: 0, x: -16 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
                 onClick={() => runDemo(ex)}
-                className={`w-full text-left p-3 rounded-lg border transition-colors ${
+                className={`w-full text-left p-4 rounded-2xl border transition-all duration-300 ${
                   selected?.id === ex.id
-                    ? "border-accent/40 bg-accent/5"
-                    : "border-ink-700 bg-ink-900/60 hover:border-ink-600"
+                    ? "border-brand/30 bg-brand-50 dark:bg-brand/5 shadow-md"
+                    : "border-surface-200 bg-white dark:bg-surface-100 hover:border-surface-300 dark:hover:border-surface-300"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-white">{ex.title}</span>
-                  <ChevronRight size={14} className="text-gray-600" />
+                  <span className="text-sm font-semibold text-surface-800">{ex.title}</span>
+                  <ChevronRight size={14} className={`transition-colors ${selected?.id === ex.id ? "text-brand" : "text-surface-300"}`} />
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">{ex.category}</p>
-                <p className="text-xs text-gray-400 mt-1 line-clamp-2">{ex.text}</p>
-                <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                <p className="text-[11px] text-surface-400 mt-0.5 font-medium">{ex.category}</p>
+                <p className="text-xs text-surface-500 mt-1.5 line-clamp-2 leading-relaxed">{ex.text}</p>
+                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                   {ex.expected.slice(0, 3).map((t) => (
-                    <span key={t} className="text-[10px] text-gray-500 bg-ink-800 px-1.5 py-0.5 rounded">
+                    <span key={t} className="text-[10px] text-brand/60 bg-brand-50 dark:bg-brand/10 px-2 py-0.5 rounded-full border border-brand/10">
                       {t}
                     </span>
                   ))}
                   {ex.expected.length > 3 && (
-                    <span className="text-[10px] text-gray-600">+{ex.expected.length - 3}</span>
+                    <span className="text-[10px] text-surface-400">+{ex.expected.length - 3}</span>
                   )}
                 </div>
               </motion.button>
@@ -93,22 +98,22 @@ export default function DemoMode() {
           )}
         </div>
 
-        {/* Result */}
         <div>
           {loading && (
-            <div className="glass-card p-12 flex flex-col items-center gap-3">
-              <Loader2 size={28} className="animate-spin text-accent" />
-              <p className="text-sm text-gray-400">Running analysis...</p>
+            <div className="card p-16 flex flex-col items-center gap-4">
+              <Loader2 size={32} className="animate-spin text-brand" />
+              <p className="text-sm text-surface-400">Running analysis...</p>
             </div>
           )}
           {!loading && !result && (
-            <div className="glass-card p-12 text-center text-gray-500">
-              Click an example to run the analysis.
+            <div className="card p-16 text-center">
+              <Play size={40} className="text-surface-300 mx-auto mb-3" />
+              <p className="text-surface-400">Click an example to run the analysis.</p>
             </div>
           )}
           {result && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
-              <div className="glass-card p-5 flex justify-center">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
+              <div className="card p-6 flex justify-center">
                 <RiskGauge
                   score={result.risk.score}
                   level={result.risk.level}
@@ -119,15 +124,15 @@ export default function DemoMode() {
                 <HighlightedText text={result.text} highlights={result.highlights} />
               )}
               {result.techniques.length > 0 && (
-                <div className="grid grid-cols-1 gap-3">
+                <div className="grid grid-cols-1 gap-4">
                   {result.techniques.map((t, i) => (
                     <TechniqueCard key={t.id} technique={t} index={i} />
                   ))}
                 </div>
               )}
               <EmotionChart emotion={result.emotion} />
-              <div className="glass-card p-4">
-                <p className="text-sm text-gray-300">{result.explanation}</p>
+              <div className="card p-5">
+                <p className="text-sm text-surface-600 leading-relaxed">{result.explanation}</p>
               </div>
             </motion.div>
           )}

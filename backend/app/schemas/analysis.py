@@ -12,6 +12,12 @@ class AnalyzeRequest(BaseModel):
     store: bool = Field(True, description="Save a summary of this analysis to history")
 
 
+class FeedbackRequest(BaseModel):
+    analysis_id: int = Field(..., description="ID of the analysis to rate")
+    rating: str = Field(..., pattern="^(up|down)$", description="Thumbs up or down")
+    comment: str = Field("", max_length=1000, description="Optional feedback comment")
+
+
 class UrlRequest(BaseModel):
     url: str = Field(..., max_length=2048)
 
@@ -141,6 +147,38 @@ class CommunicationProfile(BaseModel):
     tone: str
 
 
+class TechniqueTip(BaseModel):
+    technique: str
+    technique_id: str
+    tip: str
+    do: str
+    dont: str
+
+
+class EmotionGuidance(BaseModel):
+    emotion: str
+    self_care: str
+    response_tip: str
+
+
+class QuickAction(BaseModel):
+    icon: str
+    label: str
+    description: str
+
+
+class Recommendations(BaseModel):
+    urgency: str
+    summary: str
+    primary_action: str
+    technique_tips: list[TechniqueTip]
+    emotion_guidance: list[EmotionGuidance]
+    action_warning: str
+    action_advice: str
+    quick_actions: list[QuickAction]
+    safety_score: int
+
+
 class AnalysisResult(BaseModel):
     id: Optional[int] = None
     created_at: Optional[str] = None
@@ -158,6 +196,7 @@ class AnalysisResult(BaseModel):
     urls: list[UrlAnalysis]
     profile: CommunicationProfile
     explanation: str
+    recommendations: Recommendations
     disclaimer: str
     engine: dict
     processing_ms: float

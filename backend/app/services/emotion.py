@@ -49,11 +49,16 @@ _LEXICON = {
     ),
     "sadness": (
         r"sad|sorry|unfortunately|heartbroken|devastated|lonely|suffer\w*|cry|crying|"
-        r"tears|grief|miss you|hopeless|helpless|alone|empty|broken|lost|pain|hurt\w*|"
+        r"tears|grief|miss\s+\w+|missing\s+\w+|miss\s+you|miss\s+me|hopeless|helpless|alone|empty|broken|lost|pain|hurt\w*|"
         r"abandon\w*|neglect\w*|depress\w*|miserable|worthless|unwanted|unloved|"
         r"regret\w*|sorrow|mourn\w*|tragic|despair|ache|aching|wound\w*|shatter\w*|"
         r"crushed|torn|numb|hollow|void|bleak|gloomy|dark\s+(?:place|times?|days?)|"
-        r"give\s+up|can'?t\s+go\s+on|no\s+point|what'?s\s+the\s+point|nobody\s+cares"
+        r"give\s+up|can'?t\s+go\s+on|no\s+point|what'?s\s+the\s+point|nobody\s+cares|"
+        r"homesick|nostalgic|nostalgia|lonesome|weep\w*|wept|sob\w*|whimper|"
+        r"melanchol\w*|wistful|forlorn|dejected|dishearten\w*|downcast|crestfallen|"
+        r"blue|down\s+in\s+the\s+dumps|heavy\s+heart|long\s+for|yearn\w*|pine\s+for|"
+        r"left\s+behind|without\s+you|without\s+me|wish\s+you\s+were|gone\s+forever|"
+        r"feel\s+(?:so\s+)?(?:low|down|empty|lost|bad)|not\s+okay|not\s+alright"
     ),
     "guilt": (
         r"guilt\w*|ashamed|owe|let (?:\w+ )?down|disappoint\w*|selfish|fault|blame|"
@@ -109,6 +114,11 @@ _PHRASE_PATTERNS: list[tuple[re.Pattern, dict[str, float]]] = [
     (re.compile(r"\bhelp\s+me\b", re.I), {"fear": 0.4, "sadness": 0.3}),
     (re.compile(r"\bwhat\s+(?:if|happens)\b", re.I), {"fear": 0.25}),
     (re.compile(r"\bor\s+else\b", re.I), {"fear": 0.5, "anger": 0.4}),
+    (re.compile(r"\bi'?m\s+(?:so\s+)?(?:afraid|terrified|frightened|anxious|worried)\b", re.I), {"fear": 0.75}),
+    (re.compile(r"\bplease\s+don'?t\s+(?:hurt|leave|go|do\s+this)\b", re.I), {"fear": 0.65, "sadness": 0.3}),
+    (re.compile(r"\bi\s+(?:can'?t|cannot)\s+(?:breathe|sleep|think)\b", re.I), {"fear": 0.5, "sadness": 0.3}),
+    (re.compile(r"\bsomething\s+(?:bad|terrible|awful)\s+(?:will|is\s+going\s+to)\b", re.I), {"fear": 0.65}),
+    (re.compile(r"\bi\s+(?:have|had)\s+a\s+(?:bad|horrible)\s+feeling\b", re.I), {"fear": 0.5}),
 
     # Sadness phrases
     (re.compile(r"\bi\s+(?:can'?t|cannot)\s+(?:take|handle|deal)\b", re.I), {"sadness": 0.6, "anger": 0.2}),
@@ -117,6 +127,25 @@ _PHRASE_PATTERNS: list[tuple[re.Pattern, dict[str, float]]] = [
     (re.compile(r"\bwhat'?s\s+the\s+point\b", re.I), {"sadness": 0.7}),
     (re.compile(r"\bi\s+give\s+up\b", re.I), {"sadness": 0.7}),
     (re.compile(r"\bleave\s+me\s+(?:alone|be)\b", re.I), {"sadness": 0.5, "anger": 0.3}),
+    # "miss me/you/him/her" idioms and longing
+    (re.compile(r"\bdon'?t\s+you\s+miss\s+me\b", re.I), {"sadness": 0.7, "guilt": 0.3}),
+    (re.compile(r"\bdo\s+you\s+(?:even\s+)?miss\s+me\b", re.I), {"sadness": 0.65}),
+    (re.compile(r"\bi\s+miss\s+(?:you|him|her|them|us)\b", re.I), {"sadness": 0.7}),
+    (re.compile(r"\bi\s+miss\s+\w+\s+(?:so\s+much|already|every\s*day)\b", re.I), {"sadness": 0.8}),
+    (re.compile(r"\bdo\s+you\s+(?:even\s+)?(?:care|think)\s+about\s+me\b", re.I), {"sadness": 0.6, "anger": 0.2}),
+    (re.compile(r"\byou\s+(?:never|don'?t)\s+(?:call|text|write|visit|talk\s+to)\b", re.I), {"sadness": 0.6, "anger": 0.25}),
+    (re.compile(r"\bnobody\s+(?:remembers|notices|loves|wants|needs)\s+me\b", re.I), {"sadness": 0.8}),
+    (re.compile(r"\beveryone\s+(?:forgot|left|abandoned|ignores)\b", re.I), {"sadness": 0.75}),
+    (re.compile(r"\bi\s+(?:feel|am)\s+(?:so\s+)?(?:alone|lonely|invisible|forgotten)\b", re.I), {"sadness": 0.75}),
+    (re.compile(r"\bwish\s+(?:you|things|it|we)\s+(?:were|was|could)\b", re.I), {"sadness": 0.5}),
+    (re.compile(r"\bi\s+(?:just\s+)?(?:want|need)\s+(?:someone|somebody|a\s+hug)\b", re.I), {"sadness": 0.6}),
+    (re.compile(r"\bremember\s+(?:when|me|us)\b", re.I), {"sadness": 0.4}),
+    (re.compile(r"\bcome\s+back\b", re.I), {"sadness": 0.5}),
+    (re.compile(r"\bwhy\s+(?:did\s+you|would\s+you)\s+leave\b", re.I), {"sadness": 0.65, "anger": 0.2}),
+    (re.compile(r"\bi'?m\s+(?:so\s+)?(?:broken|empty|numb|lost)\b", re.I), {"sadness": 0.75}),
+    (re.compile(r"\blife\s+(?:is|feels)\s+(?:meaningless|pointless|empty)\b", re.I), {"sadness": 0.8}),
+    (re.compile(r"\bnothing\s+(?:matters|makes\s+sense)\b", re.I), {"sadness": 0.7}),
+    (re.compile(r"\bi\s+(?:don'?t|do\s+not)\s+(?:matter|belong)\b", re.I), {"sadness": 0.75}),
 
     # Joy / excitement phrases
     (re.compile(r"\bi'?m\s+so\s+happy\b", re.I), {"joy": 0.8}),
@@ -129,6 +158,11 @@ _PHRASE_PATTERNS: list[tuple[re.Pattern, dict[str, float]]] = [
     (re.compile(r"\bit'?s\s+(?:all\s+)?(?:my|your)\s+fault\b", re.I), {"guilt": 0.7}),
     (re.compile(r"\bhow\s+could\s+you\b", re.I), {"anger": 0.5, "guilt": 0.4}),
     (re.compile(r"\bafter\s+(?:all|everything)\s+(?:i|we)\b", re.I), {"guilt": 0.6, "anger": 0.3}),
+    (re.compile(r"\byou\s+(?:should|ought\s+to)\s+(?:be\s+)?(?:ashamed|sorry)\b", re.I), {"guilt": 0.7, "anger": 0.3}),
+    (re.compile(r"\bi\s+(?:can'?t|cannot)\s+(?:forgive|forget)\b", re.I), {"guilt": 0.5, "anger": 0.4}),
+    (re.compile(r"\byou\s+(?:promised|swore|said\s+you\s+would)\b", re.I), {"guilt": 0.6, "sadness": 0.3}),
+    (re.compile(r"\bi\s+trusted\s+you\b", re.I), {"guilt": 0.6, "sadness": 0.4}),
+    (re.compile(r"\blook\s+what\s+you'?ve?\s+done\b", re.I), {"guilt": 0.65, "anger": 0.4}),
 ]
 
 # ── Emoji patterns ──────────────────────────────────────────────────────────────

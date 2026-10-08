@@ -27,6 +27,16 @@ CREATE TABLE IF NOT EXISTS analyses (
     result_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_analyses_created ON analyses(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS feedback (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    analysis_id INTEGER NOT NULL,
+    rating TEXT NOT NULL CHECK(rating IN ('up', 'down')),
+    comment TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (analysis_id) REFERENCES analyses(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_analysis ON feedback(analysis_id);
 """
 
 _REDACT = [
@@ -125,6 +135,15 @@ def get_analysis(analysis_id: int) -> Optional[dict]:
         return None
     result = json.loads(row["result_json"])
     result["id"], result["created_at"] = row["id"], row["created_at"]
+    if "recommendations" not in result:
+        from app.services.recommendations import build_recommendations
+        result["recommendations"] = build_recommendations(
+            result.get("risk", {}),
+            result.get("techniques", []),
+            result.get("emotion", {}),
+            result.get("intent", {}),
+            result.get("target_action", {}),
+        )
     return result
 
 
@@ -138,6 +157,37 @@ def clear_analyses() -> int:
     with connect() as conn:
         cur = conn.execute("DELETE FROM analyses")
         return cur.rowcount
+
+
+def save_feedback(analysis_id: int, rating: str, comment: str = "") -> int:
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with connect() as conn:
+        cur = conn.execute(
+            "INSERT INTO feedback (analysis_id, rating, comment, created_at) VALUES (?, ?, ?, ?)",
+            (analysis_id, rating, comment, created_at),
+        )
+        return int(cur.lastrowid)
+
+
+def get_feedback(analysis_id: int) -> Optional[dict]:
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT rating, comment, created_at FROM feedback WHERE analysis_id = ? ORDER BY id DESC LIMIT 1",
+            (analysis_id,),
+        ).fetchone()
+    if row is None:
+        return None
+    return {"rating": row["rating"], "comment": row["comment"], "created_at": row["created_at"]}
+
+
+def feedback_stats() -> dict:
+    with connect() as conn:
+        rows = conn.execute("SELECT rating, COUNT(*) as cnt FROM feedback GROUP BY rating").fetchall()
+    result = {"up": 0, "down": 0, "total": 0}
+    for r in rows:
+        result[r["rating"]] = r["cnt"]
+        result["total"] += r["cnt"]
+    return result
 
 
 def stats() -> dict:

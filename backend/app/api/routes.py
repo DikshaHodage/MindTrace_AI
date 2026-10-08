@@ -9,7 +9,7 @@ from app.data.examples import load_examples
 from app.data.techniques import public_catalog
 from app.database import db
 from app.ml.model_registry import registry
-from app.schemas.analysis import AnalysisResult, AnalyzeRequest, UrlAnalysis, UrlRequest
+from app.schemas.analysis import AnalysisResult, AnalyzeRequest, FeedbackRequest, UrlAnalysis, UrlRequest
 from app.services.analyzer import analyze_text
 from app.services.entities import spacy_status
 from app.services.risk_engine import LEVELS, WEIGHTS
@@ -102,6 +102,23 @@ def clear_history() -> dict:
     return {"deleted": db.clear_analyses()}
 
 
+@router.post("/feedback")
+def submit_feedback(req: FeedbackRequest) -> dict:
+    item = db.get_analysis(req.analysis_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Analysis not found.")
+    fid = db.save_feedback(req.analysis_id, req.rating, req.comment)
+    return {"id": fid, "analysis_id": req.analysis_id, "rating": req.rating}
+
+
+@router.get("/feedback/{analysis_id}")
+def get_feedback(analysis_id: int) -> dict:
+    fb = db.get_feedback(analysis_id)
+    return fb or {"rating": None, "comment": "", "created_at": None}
+
+
 @router.get("/stats")
 def stats() -> dict:
-    return db.stats()
+    s = db.stats()
+    s["feedback"] = db.feedback_stats()
+    return s

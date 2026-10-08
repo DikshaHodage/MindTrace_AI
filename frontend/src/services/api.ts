@@ -50,4 +50,13 @@ export const api = {
   clearHistory: () => request<{ deleted: number }>("/api/history", { method: "DELETE" }),
 
   stats: () => request<Record<string, unknown>>("/api/stats"),
+
+  submitFeedback: (analysisId: number, rating: "up" | "down", comment?: string) =>
+    request<{ id: number; analysis_id: number; rating: string }>("/api/feedback", {
+      method: "POST",
+      body: JSON.stringify({ analysis_id: analysisId, rating, comment: comment ?? "" }),
+    }),
+
+  getFeedback: (analysisId: number) =>
+    request<{ rating: string | null; comment: string; created_at: string | null }>(`/api/feedback/${analysisId}`),
 };

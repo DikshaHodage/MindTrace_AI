@@ -15,6 +15,7 @@ from app.services.entities import extract_entities, spacy_status
 from app.services.explainer import DISCLAIMER, build_explanation, build_profile
 from app.services.intent import detect_intent
 from app.services.manipulation import build_highlights, detect_techniques
+from app.services.recommendations import build_recommendations
 from app.services.preprocess import find_urls, preprocess
 from app.services.risk_engine import compute_risk
 from app.services.signals import analyze_signals
@@ -42,6 +43,7 @@ def analyze_text(text: str) -> dict:
     risk = compute_risk(techniques, emotion, intent, action, urls, metrics, text)
     explanation = build_explanation(techniques, intent, action, urls, risk, emotion)
     profile = build_profile(techniques, emotion, intent, action, risk, signals)
+    recommendations = build_recommendations(risk, techniques, emotion, intent, action)
 
     return {
         "text": text,
@@ -58,6 +60,7 @@ def analyze_text(text: str) -> dict:
         "urls": urls,
         "profile": profile,
         "explanation": explanation,
+        "recommendations": recommendations,
         "disclaimer": DISCLAIMER,
         "engine": {
             "rules": "active",

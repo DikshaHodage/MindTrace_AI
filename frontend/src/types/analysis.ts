@@ -123,6 +123,38 @@ export interface CommunicationProfile {
   tone: string;
 }
 
+export interface TechniqueTip {
+  technique: string;
+  technique_id: string;
+  tip: string;
+  do: string;
+  dont: string;
+}
+
+export interface EmotionGuidance {
+  emotion: string;
+  self_care: string;
+  response_tip: string;
+}
+
+export interface QuickAction {
+  icon: string;
+  label: string;
+  description: string;
+}
+
+export interface Recommendations {
+  urgency: string;
+  summary: string;
+  primary_action: string;
+  technique_tips: TechniqueTip[];
+  emotion_guidance: EmotionGuidance[];
+  action_warning: string;
+  action_advice: string;
+  quick_actions: QuickAction[];
+  safety_score: number;
+}
+
 export interface AnalysisResult {
   id: number | null;
   created_at: string | null;
@@ -140,6 +172,7 @@ export interface AnalysisResult {
   urls: UrlAnalysis[];
   profile: CommunicationProfile;
   explanation: string;
+  recommendations: Recommendations;
   disclaimer: string;
   engine: Record<string, unknown>;
   processing_ms: number;

@@ -1,5 +1,5 @@
 {
-  "trained_at": "2026-10-07T17:19:38+00:00",
+  "trained_at": "2026-10-08T04:03:12+00:00",
   "model": "TF-IDF (word 1-2 + char 3-5) + Logistic Regression (one-vs-rest for techniques)",
   "dataset": {
     "file": "data/processed/mindtrace_synthetic.csv",
@@ -417,7 +417,7 @@
       "hybrid": 0.675
     },
     "target_action_accuracy": 0.65,
-    "risk_level_exact": 0.65,
+    "risk_level_exact": 0.675,
     "risk_level_within_one": 1.0,
     "benign_classified_low": "13/13",
     "per_message": [
@@ -478,7 +478,7 @@
         "text": "If you really cared about the team, you would stay late and finish this tonight.",
         "expected_level": "ELEVATED",
         "predicted_level": "ELEVATED",
-        "score": 43,
+        "score": 44,
         "expected_techniques": [
           "guilt"
         ],
@@ -530,7 +530,7 @@
         "text": "Thanks for your order! Your package will arrive on Thursday.",
         "expected_level": "LOW",
         "predicted_level": "LOW",
-        "score": 5,
+        "score": 7,
         "expected_techniques": [],
         "predicted_techniques": []
       },
@@ -546,7 +546,7 @@
         "text": "Happy birthday! Hope you have an amazing day with your family.",
         "expected_level": "LOW",
         "predicted_level": "LOW",
-        "score": 5,
+        "score": 9,
         "expected_techniques": [],
         "predicted_techniques": []
       },
@@ -554,7 +554,7 @@
         "text": "The gym will be closed on Sunday for cleaning. Sorry for the inconvenience.",
         "expected_level": "LOW",
         "predicted_level": "LOW",
-        "score": 8,
+        "score": 13,
         "expected_techniques": [],
         "predicted_techniques": []
       },
@@ -596,7 +596,7 @@
         "text": "Congratulations! You have won Rs. 25,00,000 in the KBC lucky draw. Pay a small r",
         "expected_level": "HIGH",
         "predicted_level": "ELEVATED",
-        "score": 52,
+        "score": 53,
         "expected_techniques": [
           "reward_appeal"
         ],
@@ -608,7 +608,7 @@
         "text": "Your Netflix membership has been suspended due to a payment failure. Update your",
         "expected_level": "CRITICAL",
         "predicted_level": "CRITICAL",
-        "score": 98,
+        "score": 99,
         "expected_techniques": [
           "fear_appeal",
           "urgency"
@@ -622,7 +622,7 @@
         "text": "Mom I lost my phone, this is my new number. I'm in trouble and need Rs 20,000 ur",
         "expected_level": "HIGH",
         "predicted_level": "ELEVATED",
-        "score": 41,
+        "score": 43,
         "expected_techniques": [
           "urgency",
           "emotional_pressure"
@@ -669,7 +669,7 @@
         "text": "Guaranteed 300% returns in 30 days. Zero risk. Join our VIP crypto signals group",
         "expected_level": "HIGH",
         "predicted_level": "ELEVATED",
-        "score": 45,
+        "score": 46,
         "expected_techniques": [
           "excessive_certainty",
           "reward_appeal",
@@ -685,8 +685,8 @@
       {
         "text": "After everything I've done for you, you can't even lend me some money? I thought",
         "expected_level": "ELEVATED",
-        "predicted_level": "MODERATE",
-        "score": 39,
+        "predicted_level": "ELEVATED",
+        "score": 41,
         "expected_techniques": [
           "guilt"
         ],
@@ -698,7 +698,7 @@
         "text": "Doctors hate this one weird trick! Experts confirm it melts belly fat overnight ",
         "expected_level": "ELEVATED",
         "predicted_level": "MODERATE",
-        "score": 34,
+        "score": 35,
         "expected_techniques": [
           "authority",
           "excessive_certainty"
@@ -781,7 +781,7 @@
         "text": "Buy now! Buy now! Buy now! Prices this low will never come again!",
         "expected_level": "ELEVATED",
         "predicted_level": "ELEVATED",
-        "score": 49,
+        "score": 50,
         "expected_techniques": [
           "repetition",
           "urgency",
@@ -868,7 +868,7 @@
         "text": "Final notice: your car warranty is about to expire. Call now to avoid losing cov",
         "expected_level": "HIGH",
         "predicted_level": "ELEVATED",
-        "score": 57,
+        "score": 58,
         "expected_techniques": [
           "urgency",
           "fear_appeal"
@@ -898,7 +898,7 @@
         "text": "You'll regret it forever if you skip this conference. All the top founders will ",
         "expected_level": "MODERATE",
         "predicted_level": "MODERATE",
-        "score": 31,
+        "score": 34,
         "expected_techniques": [
           "fomo",
           "status",
@@ -912,7 +912,7 @@
         "text": "Your SIM card will be blocked within 2 hours. Send your Aadhaar number to this W",
         "expected_level": "CRITICAL",
         "predicted_level": "CRITICAL",
-        "score": 84,
+        "score": 85,
         "expected_techniques": [
           "urgency",
           "fear_appeal",
