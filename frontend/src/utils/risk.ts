@@ -6,7 +6,7 @@ export function riskColor(level: string): string {
     HIGH: "text-risk-high",
     CRITICAL: "text-risk-critical",
   };
-  return map[level.toUpperCase()] ?? "text-gray-400";
+  return map[level.toUpperCase()] ?? "text-surface-400";
 }
 
 export function riskBg(level: string): string {
@@ -17,7 +17,7 @@ export function riskBg(level: string): string {
     HIGH: "bg-risk-high",
     CRITICAL: "bg-risk-critical",
   };
-  return map[level.toUpperCase()] ?? "bg-gray-400";
+  return map[level.toUpperCase()] ?? "bg-surface-400";
 }
 
 export function riskBgSoft(level: string): string {
@@ -28,27 +28,27 @@ export function riskBgSoft(level: string): string {
     HIGH: "bg-risk-high/10",
     CRITICAL: "bg-risk-critical/10",
   };
-  return map[level.toUpperCase()] ?? "bg-gray-400/10";
+  return map[level.toUpperCase()] ?? "bg-surface-400/10";
 }
 
 export function riskBorder(level: string): string {
   const map: Record<string, string> = {
-    LOW: "border-risk-low/30",
-    MODERATE: "border-risk-moderate/30",
-    ELEVATED: "border-risk-elevated/30",
-    HIGH: "border-risk-high/30",
-    CRITICAL: "border-risk-critical/30",
+    LOW: "border-risk-low/20",
+    MODERATE: "border-risk-moderate/20",
+    ELEVATED: "border-risk-elevated/20",
+    HIGH: "border-risk-high/20",
+    CRITICAL: "border-risk-critical/20",
   };
-  return map[level.toUpperCase()] ?? "border-gray-400/30";
+  return map[level.toUpperCase()] ?? "border-surface-400/20";
 }
 
 export function riskHex(level: string): string {
   const map: Record<string, string> = {
-    LOW: "#22c55e",
-    MODERATE: "#eab308",
+    LOW: "#10b981",
+    MODERATE: "#f59e0b",
     ELEVATED: "#f97316",
     HIGH: "#ef4444",
     CRITICAL: "#dc2626",
   };
-  return map[level.toUpperCase()] ?? "#9ca3af";
+  return map[level.toUpperCase()] ?? "#94a3b8";
 }

@@ -41,5 +41,6 @@ EMOTION_MODEL = os.getenv("MINDTRACE_EMOTION_MODEL", "j-hartmann/emotion-english
 ENABLE_SPACY = os.getenv("MINDTRACE_ENABLE_SPACY", "auto").strip().lower()
 
 CORS_ORIGINS = [o.strip() for o in os.getenv(
-    "MINDTRACE_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
+    "MINDTRACE_CORS_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:4173,http://127.0.0.1:4173,http://localhost:3000,http://127.0.0.1:3000"
 ).split(",") if o.strip()]

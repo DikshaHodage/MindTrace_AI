@@ -34,9 +34,15 @@ def _join(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-def build_explanation(techniques: list[dict], intent: dict, action: dict, urls: list[dict], risk: dict) -> str:
+def build_explanation(techniques: list[dict], intent: dict, action: dict, urls: list[dict], risk: dict, emotion: dict | None = None) -> str:
     if not techniques:
-        base = f"No notable manipulation patterns were detected. The message reads as {READS_AS.get(intent['primary'], 'a ' + intent['label'].lower() + ' message')} with low influence pressure."
+        dominant = emotion.get("dominant", []) if emotion else []
+        intensity = emotion.get("intensity", 0) if emotion else 0
+        if dominant and intensity >= 0.3:
+            emo_str = " and ".join(e.capitalize() for e in dominant[:2]).lower()
+            base = f"No manipulation patterns were detected, but the message carries strong {emo_str}."
+        else:
+            base = f"No notable manipulation patterns were detected. The message reads as {READS_AS.get(intent['primary'], 'a ' + intent['label'].lower() + ' message')} with low influence pressure."
         if action["action"] != "NONE":
             base += f" It asks the reader to {action['description'][0].lower() + action['description'][1:]}."
     else:
@@ -104,6 +110,9 @@ def build_profile(techniques: list[dict], emotion: dict, intent: dict, action: d
         tone = "Assertive / dismissive of doubt"
     elif sig.get("capitalization") in ("medium", "high") or sig.get("exclamation") in ("medium", "high"):
         tone = "Emphatic"
+    elif emotion.get("intensity", 0) >= 0.4 and emotion.get("dominant"):
+        top_emo = emotion["dominant"][0].capitalize()
+        tone = f"Emotionally charged ({top_emo.lower()})"
     else:
         tone = "Neutral / informational"
 

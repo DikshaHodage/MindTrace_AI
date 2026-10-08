@@ -40,7 +40,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -49,7 +49,9 @@ app.include_router(router)
 
 
 @app.exception_handler(Exception)
-async def unhandled(_: Request, exc: Exception) -> JSONResponse:
+async def unhandled(request: Request, exc: Exception) -> JSONResponse:
+    if request.method == "OPTIONS":
+        return JSONResponse(status_code=200, content={})
     log.exception("Unhandled error: %s", exc)
     return JSONResponse(status_code=500, content={"detail": "Internal analysis error. Please try again."})
 
