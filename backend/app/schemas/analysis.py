@@ -179,12 +179,18 @@ class Recommendations(BaseModel):
     safety_score: int
 
 
+class LanguageInfo(BaseModel):
+    code: str
+    name: str
+
+
 class AnalysisResult(BaseModel):
     id: Optional[int] = None
     created_at: Optional[str] = None
     text: str
     char_count: int
     word_count: int
+    language: LanguageInfo = LanguageInfo(code="en", name="English")
     risk: RiskResult
     techniques: list[TechniqueDetection]
     highlights: list[Highlight]

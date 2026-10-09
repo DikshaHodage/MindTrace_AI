@@ -155,12 +155,18 @@ export interface Recommendations {
   safety_score: number;
 }
 
+export interface LanguageInfo {
+  code: string;
+  name: string;
+}
+
 export interface AnalysisResult {
   id: number | null;
   created_at: string | null;
   text: string;
   char_count: number;
   word_count: number;
+  language?: LanguageInfo;
   risk: RiskResult;
   techniques: TechniqueDetection[];
   highlights: Highlight[];

@@ -49,6 +49,17 @@ def rule_evidence(doc: Document, metrics: dict) -> dict[str, list[dict]]:
             ev = [{"start": s, "end": e, "text": doc.original[s:e], "explanation": why, "weight": round(score, 2)}
                   for s, e, why in metrics["repetition_spans"]]
         found[tid] = _dedupe(ev)
+
+    if doc.lang == "mr":
+        from app.services.marathi import TECHNIQUE_RE as MR_TECH
+        for tid, patterns in MR_TECH.items():
+            ev = found.get(tid, [])
+            for rx, w, why in patterns:
+                for m in rx.finditer(doc.original):
+                    s, e = m.start(), m.end()
+                    ev.append({"start": s, "end": e, "text": doc.original[s:e], "explanation": why, "weight": w})
+            found[tid] = _dedupe(ev)
+
     return found
 
 

@@ -237,6 +237,17 @@ def analyze_emotion(doc: Document, techniques: list[dict], hf_scores: Optional[d
         hits = len(rx.findall(doc.norm))
         expressed[emo] = min(1.0, (hits / scale) * 0.55)
 
+    # ── Layer 1b: Marathi lexicon (when Devanagari detected) ─────────────
+    if doc.lang == "mr":
+        from app.services.marathi import EMOTION_RE as MR_EMO_RE, PHRASE_PATTERNS as MR_PHRASES
+        for emo, rx in MR_EMO_RE.items():
+            hits = len(rx.findall(doc.original))
+            expressed[emo] = min(1.0, expressed.get(emo, 0) + (hits / scale) * 0.6)
+        for pattern, emo_map in MR_PHRASES:
+            if pattern.search(doc.original):
+                for emo, strength in emo_map.items():
+                    expressed[emo] = min(1.0, expressed.get(emo, 0) + strength)
+
     # ── Layer 2: phrase-level patterns ──────────────────────────────────────
     text = doc.original
     for pattern, emo_map in _PHRASE_PATTERNS:

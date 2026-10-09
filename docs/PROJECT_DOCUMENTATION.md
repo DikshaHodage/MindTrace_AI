@@ -166,8 +166,23 @@ When a user submits text, the backend processes it through these stages in order
 - Action responses warn about risky target actions (DISCLOSE, PAY, INVEST, etc.)
 - Safety score (0–100) inversely derived from risk + technique severity
 
+### Language Detection (`services/preprocess.py`)
+- Automatic Devanagari-script detection using character ratio (≥30% Devanagari → Marathi)
+- Language code propagated through entire pipeline via `Document.lang` field
+- All NLP modules (emotion, manipulation, intent, signals, target action) apply language-specific patterns when Marathi is detected
+- Mixed-language text handled gracefully — falls back to English when Devanagari ratio is low
+
+### Marathi NLP Module (`services/marathi.py`)
+- **Emotion lexicon**: 100+ Marathi words mapped to 8 emotions (anger, fear, sadness, joy, surprise, trust, excitement, guilt)
+- **25+ phrase patterns**: multi-word Marathi expressions for sadness/longing, anger/threats, fear, guilt, joy
+- **Manipulation technique patterns**: Marathi patterns for urgency, threat, fear appeal, guilt, FOMO, social proof, reward appeal, authority, scarcity, personalization — with Marathi-language explanations
+- **Intent patterns**: Marathi patterns for credential requests, personal info requests, money requests, click-link, threats, inform
+- **Signal words**: Marathi urgency, threat, and certainty vocabulary
+- **Target action patterns**: Marathi patterns for DISCLOSE, PAY, CLICK, BUY, SHARE, RESPOND
+
 ### Orchestrator (`services/analyzer.py`)
-- Coordinates all stages including recommendations, measures processing time, assembles the final report
+- Coordinates all stages including recommendations and language detection, measures processing time, assembles the final report
+- Returns detected language in the response (`language.code`, `language.name`)
 
 ---
 
@@ -578,7 +593,8 @@ mindtrace-ai/
 │   │   │   ├── url_analyzer.py        # Static URL risk analysis
 │   │   │   ├── risk_engine.py         # 7-component risk scoring
 │   │   │   ├── explainer.py           # Natural-language explanations
-│   │   │   └── recommendations.py     # Context-aware recommendation engine
+│   │   │   ├── recommendations.py     # Context-aware recommendation engine
+│   │   │   └── marathi.py            # Marathi-language NLP patterns
 │   │   ├── ml/
 │   │   │   ├── model_registry.py      # Thread-safe model loading
 │   │   │   └── train.py               # Training script
@@ -661,7 +677,7 @@ mindtrace-ai/
 
 ## 20. Future Scope
 
-- Multilingual support (Hindi, Marathi, Hinglish)
+- ~~Multilingual support~~ **Marathi implemented** (Hindi support can reuse the same Devanagari detection + add Hindi-specific patterns)
 - Browser extension for real-time message analysis
 - Conversation-level analysis (multiple messages)
 - Multimodal analysis (text + images)

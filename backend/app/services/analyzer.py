@@ -49,6 +49,7 @@ def analyze_text(text: str) -> dict:
         "text": text,
         "char_count": len(text),
         "word_count": doc.word_count,
+        "language": {"code": doc.lang, "name": "Marathi" if doc.lang == "mr" else "English"},
         "risk": risk,
         "techniques": techniques,
         "highlights": highlights,

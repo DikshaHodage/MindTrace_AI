@@ -41,10 +41,25 @@ class Sentence:
     end: int
 
 
+_DEVANAGARI_RE = re.compile(r"[ऀ-ॿ]")
+
+
+def detect_language(text: str) -> str:
+    devanagari_chars = len(_DEVANAGARI_RE.findall(text))
+    alpha_chars = sum(1 for c in text if c.isalpha())
+    if alpha_chars == 0:
+        return "en"
+    ratio = devanagari_chars / alpha_chars
+    if ratio >= 0.3:
+        return "mr"
+    return "en"
+
+
 @dataclass
 class Document:
     original: str
     norm: str  # same length as original, lower-cased + normalised characters
+    lang: str = "en"
     tokens: list[Token] = field(default_factory=list)
     sentences: list[Sentence] = field(default_factory=list)
 
@@ -57,7 +72,8 @@ def preprocess(text: str) -> Document:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     norm = text.translate(_CHAR_MAP).lower()
     assert len(norm) == len(text)
-    doc = Document(original=text, norm=norm)
+    lang = detect_language(text)
+    doc = Document(original=text, norm=norm, lang=lang)
     translated = text.translate(_CHAR_MAP)
     for m in _TOKEN_RE.finditer(translated):
         doc.tokens.append(Token(m.group(), m.group().lower(), m.start(), m.end()))

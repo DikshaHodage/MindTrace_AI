@@ -138,7 +138,14 @@ function AnalysisResults({ result }: { result: AnalysisResult }) {
           <RiskGauge score={result.risk.score} level={result.risk.level} meaning={result.risk.meaning} />
         </div>
         <div className="card p-6 space-y-4">
-          <h3 className="section-title">Communication Profile</h3>
+          <div className="flex items-center justify-between">
+            <h3 className="section-title">Communication Profile</h3>
+            {result.language && result.language.code !== "en" && (
+              <span className="text-[10px] font-bold uppercase tracking-wider bg-brand/10 text-brand px-2.5 py-1 rounded-full">
+                {result.language.name}
+              </span>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-3">
             <ProfileRow label="Influence Style" value={result.profile.influence_style} />
             <ProfileRow label="Tone" value={result.profile.tone} />
@@ -276,7 +283,10 @@ function AnalysisResults({ result }: { result: AnalysisResult }) {
 
       <div className="text-center space-y-1 pt-2">
         <p className="text-[11px] text-surface-400">{result.disclaimer}</p>
-        <p className="text-[10px] text-surface-300 font-mono">Processed in {result.processing_ms.toFixed(0)}ms</p>
+        <p className="text-[10px] text-surface-300 font-mono">
+          Processed in {result.processing_ms.toFixed(0)}ms
+          {result.language && ` · Language: ${result.language.name}`}
+        </p>
       </div>
     </motion.div>
   );

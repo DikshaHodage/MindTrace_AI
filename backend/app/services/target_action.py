@@ -62,6 +62,16 @@ def detect_target_action(doc: Document, intent: dict, techniques: list[dict], ur
                 evidence.append(f"{action}: \"{doc.original[m.start():m.end()]}\"")
         scores[action] = 1 - p
 
+    if doc.lang == "mr":
+        from app.services.marathi import ACTION_RE as MR_ACTION
+        for action, rules in MR_ACTION.items():
+            p = 1.0
+            for rx, w in rules:
+                for m in rx.finditer(doc.original):
+                    p *= 1 - w
+                    evidence.append(f"{action}: \"{doc.original[m.start():m.end()]}\"")
+            scores[action] = 1 - (1 - scores.get(action, 0)) * p
+
     mapped = _INTENT_TO_ACTION.get(intent["primary"])
     if mapped:
         scores[mapped] = 1 - (1 - scores[mapped]) * (1 - 0.6 * intent["confidence"])

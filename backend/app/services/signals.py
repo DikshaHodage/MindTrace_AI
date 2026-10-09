@@ -114,6 +114,12 @@ def analyze_signals(doc: Document) -> tuple[list[dict], dict]:
     rep_score, rep_spans = detect_repetition(doc)
     avg_sentence_len = len(words) / n_sent
 
+    if doc.lang == "mr":
+        from app.services.marathi import URGENCY_WORDS_MR, THREAT_WORDS_MR, CERTAINTY_WORDS_MR
+        urgency_hits.extend(m.group() for m in URGENCY_WORDS_MR.finditer(text))
+        threat_hits.extend(m.group() for m in THREAT_WORDS_MR.finditer(text))
+        certainty_hits.extend(m.group() for m in CERTAINTY_WORDS_MR.finditer(text))
+
     urgency_density = min(1.0, len(urgency_hits) / max(n_words / 12, 1))
     threat_density = min(1.0, len(threat_hits) / max(n_words / 15, 1))
     certainty_density = min(1.0, max(0, len(certainty_hits) - 0.5 * len(hedge_hits)) / max(n_words / 15, 1))

@@ -130,6 +130,17 @@ def detect_intent(doc: Document, techniques: list[dict], urls: list, model_probs
                 evidence.append(f"{INTENT_LABELS[intent]}: \"{doc.original[m.start():m.end()]}\"")
         scores[intent] = 1 - p
 
+    # ── Marathi intent patterns ────────────────────────────────────────
+    if doc.lang == "mr":
+        from app.services.marathi import INTENT_RE as MR_INTENT
+        for intent, rules in MR_INTENT.items():
+            p = 1.0
+            for rx, w in rules:
+                for m in rx.finditer(doc.original):
+                    p *= 1 - w
+                    evidence.append(f"{INTENT_LABELS.get(intent, intent)}: \"{doc.original[m.start():m.end()]}\"")
+            scores[intent] = 1 - (1 - scores.get(intent, 0)) * p
+
     # technique-informed adjustments
     if "threat" in tech:
         scores["threaten"] = 1 - (1 - scores["threaten"]) * (1 - 0.8 * tech["threat"])
